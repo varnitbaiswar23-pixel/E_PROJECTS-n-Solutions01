@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Varnit Baiswar — A Future Mechatronics & Robotics Engineer</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:#030812; --bg2:#060f20;
+      --accent:#00f0ff; --accent2:#ff6b35; --accent3:#7c3aed;
+      --text:#e8f4f8; --text-dim:#7a9ab0;
+      --card-bg:rgba(0,240,255,0.03); --card-border:rgba(0,240,255,0.12);
+      --glow:0 0 30px rgba(0,240,255,0.3);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;overflow-x:hidden;cursor:none}
+
+    /* PAGE TRANSITION */
+    #pt{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;align-items:center;justify-content:center}
+    #ptBlock{position:absolute;inset:0;background:linear-gradient(135deg,#030812,#060f20);transform-origin:bottom;will-change:transform}
+    #ptLogo{position:relative;z-index:1;font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;color:var(--accent);letter-spacing:8px;text-shadow:0 0 40px var(--accent),0 0 80px rgba(0,240,255,0.3);opacity:0}
+
+    /* CURSOR */
+    #cur{width:10px;height:10px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:8999;transform:translate(-50%,-50%);box-shadow:0 0 12px var(--accent),0 0 25px rgba(0,240,255,0.4);transition:width .2s,height .2s,background .2s}
+    #cur.h{width:22px;height:22px;background:rgba(0,240,255,0.35)}
+    #ring{width:40px;height:40px;border:1.5px solid rgba(0,240,255,0.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:8998;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s}
+    #ring.h{width:54px;height:54px;border-color:var(--accent2)}
+
+    /* PARALLAX CANVAS */
+    #bgCanvas{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+    /* GRID */
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,240,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.022) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;animation:gridDrift 22s linear infinite}
+    @keyframes gridDrift{to{background-position:60px 60px,60px 60px}}
+
+    /* NAV */
+    nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:18px 5%;background:rgba(3,8,18,.82);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,240,255,.07);animation:navDrop .8s .3s both}
+    @keyframes navDrop{from{transform:translateY(-100%);opacity:0}to{transform:translateY(0);opacity:1}}
+    .nav-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:1.2rem;color:var(--accent);letter-spacing:3px;text-decoration:none;text-shadow:var(--glow);transition:letter-spacing .3s}
+    .nav-logo:hover{letter-spacing:6px}
+    .nav-links{display:flex;gap:2rem;list-style:none}
+    .nav-links a{font-family:'Space Mono',monospace;font-size:.72rem;color:var(--text-dim);text-decoration:none;letter-spacing:2px;text-transform:uppercase;transition:color .3s;position:relative;padding-bottom:4px}
+    .nav-links a::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--accent);transform:scaleX(0);transition:transform .3s;transform-origin:right}
+    .nav-links a:hover{color:var(--accent)}
+    .nav-links a:hover::after{transform:scaleX(1);transform-origin:left}
+    .nav-admin{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--accent2);text-decoration:none;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--accent2);padding:7px 17px;border-radius:2px;transition:all .3s}
+    .nav-admin:hover{background:var(--accent2);color:#000;box-shadow:0 0 22px rgba(255,107,53,.5)}
+
+    /* HERO */
+    .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;z-index:1;padding:120px 5% 80px;text-align:center}
+    .hero-tag{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:5px;color:var(--accent);text-transform:uppercase;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .5s both}
+    .hero-tag::after{content:'█';animation:blink 1s step-end infinite;margin-left:4px;font-size:.5rem}
+    @keyframes blink{50%{opacity:0}}
+    .hero-name{font-family:'Orbitron',monospace;font-size:clamp(2.5rem,7vw,6rem);font-weight:900;line-height:1;letter-spacing:-1px;background:linear-gradient(135deg,#fff 20%,var(--accent) 60%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;opacity:0;animation:fadeUp .9s .7s both;margin-bottom:1rem;filter:drop-shadow(0 0 40px rgba(0,240,255,.3))}
+    .hero-title{font-family:'Rajdhani',sans-serif;font-size:clamp(.9rem,2.2vw,1.4rem);font-weight:400;color:var(--text-dim);letter-spacing:5px;text-transform:uppercase;opacity:0;animation:fadeUp .9s .9s both;margin-bottom:2.5rem}
+    .hero-title .hl{color:var(--accent2);font-weight:600}
+    .future-tag{display:inline-block;color:var(--accent);border:1px solid rgba(0,240,255,.3);padding:2px 10px;border-radius:2px;font-size:.8em;margin-right:6px;background:rgba(0,240,255,.04);animation:pglow 2.5s ease-in-out infinite}
+    @keyframes pglow{0%,100%{box-shadow:0 0 6px rgba(0,240,255,.2)}50%{box-shadow:0 0 18px rgba(0,240,255,.55)}}
+    .hero-desc{max-width:600px;font-size:1.05rem;line-height:1.9;color:rgba(232,244,248,.65);opacity:0;animation:fadeUp .9s 1.1s both;margin-bottom:3rem}
+    .hero-btns{display:flex;gap:1.2rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .9s 1.3s both;margin-bottom:4rem}
+    .btn-p{font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;padding:14px 32px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#000;border:none;border-radius:2px;text-decoration:none;font-weight:700;transition:transform .3s,box-shadow .3s;box-shadow:0 0 30px rgba(0,240,255,.2);position:relative;overflow:hidden;display:inline-block}
+    .btn-p::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--accent3),var(--accent));opacity:0;transition:opacity .4s}
+    .btn-p:hover{transform:translateY(-3px);box-shadow:0 8px 40px rgba(0,240,255,.45)}
+    .btn-p:hover::before{opacity:1}
+    .btn-p span{position:relative;z-index:1}
+    .btn-o{font-family:'Space Mono',monospace;font-size:.78rem;letter-spacing:2px;text-transform:uppercase;padding:14px 32px;background:transparent;color:var(--text);border:1px solid rgba(0,240,255,.25);border-radius:2px;text-decoration:none;transition:all .3s}
+    .btn-o:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow);transform:translateY(-3px)}
+    .hero-stats{display:flex;gap:3rem;flex-wrap:wrap;justify-content:center;opacity:0;animation:fadeUp .9s 1.5s both}
+    .stat{text-align:center}
+    .stat-num{font-family:'Orbitron',monospace;font-size:2rem;font-weight:800;color:var(--accent);display:block;animation:numPulse 3s ease-in-out infinite}
+    @keyframes numPulse{0%,100%{text-shadow:0 0 10px rgba(0,240,255,.3)}50%{text-shadow:0 0 25px rgba(0,240,255,.7)}}
+    .stat-lbl{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase}
+    .scroll-ind{position:absolute;bottom:2.5rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeIn 1s 2.2s both}
+    .scroll-ind span{font-family:'Space Mono',monospace;font-size:.58rem;color:var(--text-dim);letter-spacing:3px}
+    .scroll-line{width:1px;height:55px;background:linear-gradient(to bottom,var(--accent),transparent);animation:sdrop 1.6s ease-in-out infinite}
+    @keyframes sdrop{0%{transform:scaleY(0);transform-origin:top;opacity:0}40%{transform:scaleY(1);transform-origin:top;opacity:1}70%{transform:scaleY(1);transform-origin:bottom;opacity:1}100%{transform:scaleY(0);transform-origin:bottom;opacity:0}}
+
+    /* QUOTE STRIP */
+    .qstrip{position:relative;z-index:1;background:linear-gradient(135deg,rgba(0,240,255,.04),rgba(124,58,237,.04));border-top:1px solid rgba(0,240,255,.07);border-bottom:1px solid rgba(0,240,255,.07);padding:60px 5%;text-align:center;overflow:hidden}
+    .qstrip::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 50% 50%,rgba(0,240,255,.04),transparent);animation:rpulse 4s ease-in-out infinite}
+    @keyframes rpulse{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+    .qt{font-family:'Space Mono',monospace;font-size:clamp(.95rem,2.2vw,1.3rem);font-style:italic;color:var(--text);max-width:780px;margin:0 auto 1.5rem;line-height:1.9;position:relative;z-index:1;transition:opacity .6s,transform .6s}
+    .qt.out{opacity:0;transform:translateY(10px)}
+    .qa{font-family:'Rajdhani',sans-serif;font-size:.9rem;letter-spacing:5px;color:var(--accent2);text-transform:uppercase;position:relative;z-index:1;transition:opacity .6s}
+    .qa.out{opacity:0}
+
+    /* SECTIONS */
+    section{position:relative;z-index:1;padding:100px 5%}
+    .sec-hdr{text-align:center;margin-bottom:5rem}
+    .sec-eye{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:6px;color:var(--accent);text-transform:uppercase;display:block;margin-bottom:1rem}
+    .sec-ttl{font-family:'Orbitron',monospace;font-size:clamp(1.8rem,4vw,2.8rem);font-weight:800;color:white;margin-bottom:1rem}
+    .sec-ttl span{color:var(--accent)}
+    .sec-div{width:80px;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent3));margin:1.5rem auto 0;box-shadow:var(--glow)}
+
+    /* PROJECTS */
+    #projects{background:var(--bg2)}
+    .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:2rem;max-width:1200px;margin:0 auto}
+    .pcard{background:var(--card-bg);border:1px solid var(--card-border);border-radius:4px;overflow:hidden;transition:transform .4s cubic-bezier(.34,1.56,.64,1),border-color .4s,box-shadow .4s;position:relative;cursor:pointer}
+    .pcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,240,255,.05),transparent);opacity:0;transition:opacity .4s;pointer-events:none}
+    .pcard:hover{transform:translateY(-10px) scale(1.01);border-color:rgba(0,240,255,.4);box-shadow:0 24px 60px rgba(0,0,0,.5),0 0 30px rgba(0,240,255,.15)}
+    .pcard:hover::before{opacity:1}
+    .pcard-imgwrap{position:relative;overflow:hidden}
+    .pcard-img{width:100%;height:220px;object-fit:cover;display:block;transition:transform .5s ease}
+    .pcard:hover .pcard-img{transform:scale(1.05)}
+    .pcard-noimg{width:100%;height:220px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#060f20,#0d0620);font-size:3.5rem;color:var(--accent);opacity:.35;border-bottom:1px solid var(--card-border);transition:opacity .3s}
+    .pcard:hover .pcard-noimg{opacity:.6}
+    .pbadge{position:absolute;top:1rem;right:1rem;font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:2px;text-transform:uppercase;background:rgba(0,0,0,.65);color:var(--accent);padding:4px 10px;border:1px solid rgba(0,240,255,.3);border-radius:2px;backdrop-filter:blur(8px)}
+    .pbody{padding:1.8rem}
+    .pcat{font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:3px;color:var(--accent2);text-transform:uppercase;margin-bottom:.6rem}
+    .pttl{font-family:'Orbitron',monospace;font-size:1.05rem;font-weight:700;color:white;margin-bottom:.7rem;line-height:1.3}
+    .pdesc{font-size:.95rem;line-height:1.7;color:var(--text-dim);margin-bottom:1.2rem}
+    .ptags{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:1.4rem}
+    .ptag{font-family:'Space Mono',monospace;font-size:.58rem;padding:3px 9px;border:1px solid rgba(124,58,237,.35);color:rgba(167,139,250,.8);border-radius:2px;letter-spacing:1px;transition:background .2s}
+    .ptag:hover{background:rgba(124,58,237,.1)}
+    .plink{font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:gap .3s,text-shadow .3s}
+    .plink:hover{gap:.9rem;text-shadow:var(--glow)}
+    .plink::after{content:'→'}
+    .empty-p{grid-column:1/-1;text-align:center;padding:5rem 2rem;border:1px dashed rgba(0,240,255,.1);border-radius:4px}
+    .empty-ico{font-size:3.5rem;margin-bottom:1.5rem;opacity:.35}
+    .empty-t{font-family:'Space Mono',monospace;font-size:.85rem;color:var(--text-dim);margin-bottom:.5rem}
+    .empty-s{font-size:.8rem;color:rgba(122,154,176,.5);margin-bottom:2rem}
+
+    /* ABOUT */
+    .about-in{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center}
+    .about-text h3{font-family:'Orbitron',monospace;font-size:1.55rem;font-weight:700;color:white;margin-bottom:1.5rem;line-height:1.3}
+    .about-text h3 span{color:var(--accent)}
+    .about-text p{font-size:1rem;line-height:1.85;color:var(--text-dim);margin-bottom:1.2rem}
+    .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .si{padding:1.2rem;background:var(--card-bg);border:1px solid var(--card-border);border-radius:4px;transition:all .35s cubic-bezier(.34,1.56,.64,1);cursor:default}
+    .si:hover{border-color:rgba(0,240,255,.35);background:rgba(0,240,255,.06);transform:translateY(-4px) scale(1.02);box-shadow:0 8px 30px rgba(0,0,0,.3)}
+    .si-ico{font-size:1.7rem;margin-bottom:.5rem}
+    .si-name{font-family:'Orbitron',monospace;font-size:.72rem;color:var(--accent);margin-bottom:.3rem;letter-spacing:1px}
+    .si-desc{font-size:.8rem;color:var(--text-dim)}
+
+    /* QUOTES */
+    .quotes-sec{background:var(--bg)}
+    .qgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.5rem;max-width:1200px;margin:0 auto}
+    .qcard{padding:2rem;background:var(--card-bg);border:1px solid var(--card-border);border-radius:4px;position:relative;overflow:hidden;transition:all .35s cubic-bezier(.34,1.56,.64,1)}
+    .qcard::before{content:'"';position:absolute;top:-1.5rem;right:.8rem;font-family:'Orbitron',monospace;font-size:9rem;color:var(--accent);opacity:.04;line-height:1;pointer-events:none;transition:opacity .3s}
+    .qcard:hover{border-color:rgba(0,240,255,.25);transform:translateY(-6px);box-shadow:0 15px 45px rgba(0,0,0,.35)}
+    .qcard:hover::before{opacity:.09}
+    .qct{font-family:'Space Mono',monospace;font-size:.82rem;line-height:1.85;color:var(--text);font-style:italic;margin-bottom:1.5rem}
+    .qca{font-size:.82rem;color:var(--accent2);font-weight:600;letter-spacing:2px;text-transform:uppercase}
+    .qcd{display:inline-block;width:18px;height:2px;background:var(--accent2);margin-right:.5rem;vertical-align:middle}
+
+    /* CONTACT */
+    .contact-sec{background:var(--bg2)}
+    .contact-in{max-width:700px;margin:0 auto;text-align:center}
+    .contact-in p{font-size:1.05rem;color:var(--text-dim);line-height:1.85;margin-bottom:2.5rem}
+    .clinks{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+    .clink{font-family:'Space Mono',monospace;font-size:.72rem;letter-spacing:2px;text-transform:uppercase;padding:12px 24px;border:1px solid rgba(0,240,255,.15);color:var(--text-dim);text-decoration:none;border-radius:2px;transition:all .3s;display:flex;align-items:center;gap:.5rem}
+    .clink:hover{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow);transform:translateY(-3px)}
+
+    /* FOOTER */
+    footer{position:relative;z-index:1;padding:2rem 5%;border-top:1px solid rgba(0,240,255,.05);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+    .f-logo{font-family:'Orbitron',monospace;font-size:.85rem;font-weight:900;color:var(--accent);letter-spacing:3px;opacity:.5}
+    .f-copy{font-family:'Space Mono',monospace;font-size:.62rem;color:var(--text-dim);letter-spacing:1px}
+
+    /* MODAL */
+    .mover{position:fixed;inset:0;background:rgba(0,0,0,.93);backdrop-filter:blur(14px);z-index:200;display:flex;align-items:center;justify-content:center;padding:2rem;opacity:0;pointer-events:none;transition:opacity .35s}
+    .mover.open{opacity:1;pointer-events:all}
+    .modal{background:var(--bg2);border:1px solid rgba(0,240,255,.18);border-radius:6px;max-width:700px;width:100%;max-height:90vh;overflow-y:auto;transform:scale(.88) translateY(30px);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+    .mover.open .modal{transform:scale(1) translateY(0)}
+    .m-img{width:100%;height:280px;object-fit:cover;display:block;border-bottom:1px solid rgba(0,240,255,.1)}
+    .m-nimg{width:100%;height:280px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#060f20,#0d0620);font-size:5rem;color:var(--accent);opacity:.3;border-bottom:1px solid rgba(0,240,255,.1)}
+    .m-body{padding:2rem}
+    .m-close{float:right;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.2);color:var(--accent);font-family:'Space Mono',monospace;font-size:.68rem;letter-spacing:2px;padding:6px 14px;cursor:pointer;border-radius:2px;margin-bottom:1rem;transition:all .3s}
+    .m-close:hover{background:rgba(0,240,255,.18)}
+    .m-ttl{font-family:'Orbitron',monospace;font-size:1.35rem;color:white;margin-bottom:.4rem}
+    .m-meta{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--accent2);letter-spacing:2px;margin-bottom:1.5rem}
+    .m-desc{font-size:1rem;line-height:1.85;color:var(--text-dim);margin-bottom:1.5rem}
+
+    /* FLOATING PARTICLES */
+    .fpar{position:fixed;border-radius:50%;pointer-events:none;z-index:0;animation:pfloat linear infinite}
+    @keyframes pfloat{0%{transform:translateY(100vh) scale(0);opacity:0}10%{opacity:1}90%{opacity:.3}100%{transform:translateY(-10vh) scale(1);opacity:0}}
+
+    /* ANIMATIONS */
+    @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .reveal{opacity:0;transform:translateY(35px);transition:opacity .75s ease,transform .75s ease}
+    .reveal.visible{opacity:1;transform:translateY(0)}
+
+    @media(max-width:768px){
+      .about-in{grid-template-columns:1fr;gap:3rem}
+      .nav-links{display:none}
+      .sgrid{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- PAGE TRANSITION -->
+<div id="pt">
+  <div id="ptBlock"></div>
+  <div id="ptLogo">VB</div>
+</div>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="ring"></div>
+
+<!-- PARALLAX CANVAS -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <a href="index.html" class="nav-logo" onclick="nav(event,'index.html')">VB</a>
+  <ul class="nav-links">
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#thoughts">Thoughts</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="admin.html" class="nav-admin" onclick="nav(event,'admin.html')">⚙ Admin</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-tag">// Portfolio — System Online</div>
+  <h1 class="hero-name">VARNIT<br>BAISWAR</h1>
+  <div class="hero-title">
+    <span class="future-tag">A Future</span>
+    <span class="hl">Mechatronics &amp; Robotics</span> Engineer
+  </div>
+  <p class="hero-desc">
+    Building intelligent machines at the intersection of mechanics, electronics, and code.
+    From circuit boards to algorithms — engineering the future, one project at a time.
+  </p>
+  <div class="hero-btns">
+    <a href="#projects" class="btn-p"><span>View Projects</span></a>
+    <a href="#about" class="btn-o">About Me</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-num" id="pCount">0</span><span class="stat-lbl">Projects</span></div>
+    <div class="stat"><span class="stat-num">∞</span><span class="stat-lbl">Curiosity</span></div>
+    <div class="stat"><span class="stat-num">01</span><span class="stat-lbl">Mission</span></div>
+  </div>
+  <div class="scroll-ind"><span>Scroll</span><div class="scroll-line"></div></div>
+</section>
+
+<!-- QUOTE STRIP -->
+<div class="qstrip">
+  <p class="qt" id="hq">The science of today is the technology of tomorrow.</p>
+  <div class="qa" id="ha">— Edward Teller</div>
+</div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-hdr reveal">
+    <span class="sec-eye">// My Work</span>
+    <h2 class="sec-ttl">Featured <span>Projects</span></h2>
+    <p style="color:var(--text-dim);margin-top:1rem;max-width:500px;margin-left:auto;margin-right:auto">A collection of builds exploring robotics, electronics, and creative problem-solving.</p>
+    <div class="sec-div"></div>
+  </div>
+  <div class="pgrid" id="pgrid"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-in">
+    <div class="about-text reveal">
+      <h3>Engineering the <span>Future</span> with Curiosity</h3>
+      <p>I'm Varnit Baiswar, a passionate aspiring Mechatronics and Robotics Engineer. My journey began with a deep curiosity for how machines work — and that curiosity grew into a passion for building systems that think, move, and solve real problems.</p>
+      <p>With hands-on experience in electronics, programming, and mechanical design, I've brought several projects from concept to reality — including robots, games, and innovative solutions to everyday challenges.</p>
+      <p>I'm constantly learning, iterating, and pushing boundaries. Every failure is data. Every build is progress.</p>
+      <div style="margin-top:2rem"><a href="#projects" class="btn-p" style="display:inline-block"><span>See My Work →</span></a></div>
+    </div>
+    <div class="sgrid reveal">
+      <div class="si"><div class="si-ico">🤖</div><div class="si-name">Robotics</div><div class="si-desc">Autonomous systems design &amp; programming</div></div>
+      <div class="si"><div class="si-ico">⚡</div><div class="si-name">Electronics</div><div class="si-desc">Circuit design, PCB &amp; embedded systems</div></div>
+      <div class="si"><div class="si-ico">💻</div><div class="si-name">Programming</div><div class="si-desc">C++, Python, Arduino &amp; more</div></div>
+      <div class="si"><div class="si-ico">🔧</div><div class="si-name">Mechatronics</div><div class="si-desc">Integrating mechanical &amp; digital systems</div></div>
+      <div class="si"><div class="si-ico">🎮</div><div class="si-name">Game Dev</div><div class="si-desc">Building interactive experiences</div></div>
+      <div class="si"><div class="si-ico">💡</div><div class="si-name">Problem Solving</div><div class="si-desc">Creative engineering solutions</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- THOUGHTS -->
+<section id="thoughts" class="quotes-sec">
+  <div class="sec-hdr reveal">
+    <span class="sec-eye">// Fuel for Thought</span>
+    <h2 class="sec-ttl">Words That <span>Drive Me</span></h2>
+    <div class="sec-div"></div>
+  </div>
+  <div class="qgrid">
+    <div class="qcard reveal"><p class="qct">The best way to predict the future is to invent it.</p><div class="qca"><span class="qcd"></span>Alan Kay</div></div>
+    <div class="qcard reveal"><p class="qct">Science is not only a disciple of reason but also one of romance and passion.</p><div class="qca"><span class="qcd"></span>Stephen Hawking</div></div>
+    <div class="qcard reveal"><p class="qct">Engineers like to solve problems. If there are no problems handily available, they will create their own.</p><div class="qca"><span class="qcd"></span>Scott Adams</div></div>
+    <div class="qcard reveal"><p class="qct">I have not failed. I've just found 10,000 ways that won't work.</p><div class="qca"><span class="qcd"></span>Thomas Edison</div></div>
+    <div class="qcard reveal"><p class="qct">Any sufficiently advanced technology is indistinguishable from magic.</p><div class="qca"><span class="qcd"></span>Arthur C. Clarke</div></div>
+    <div class="qcard reveal"><p class="qct">First, solve the problem. Then, write the code.</p><div class="qca"><span class="qcd"></span>John Johnson</div></div>
+    <div class="qcard reveal"><p class="qct">The advance of technology is based on making it fit in so that you don't really even notice it.</p><div class="qca"><span class="qcd"></span>Bill Gates</div></div>
+    <div class="qcard reveal"><p class="qct">Somewhere, something incredible is waiting to be known.</p><div class="qca"><span class="qcd"></span>Carl Sagan</div></div>
+    <div class="qcard reveal"><p class="qct">The engineer has been, and is, a maker of history.</p><div class="qca"><span class="qcd"></span>James Kip Finch</div></div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-sec">
+  <div class="contact-in">
+    <div class="sec-hdr reveal">
+      <span class="sec-eye">// Connect</span>
+      <h2 class="sec-ttl">Let's <span>Build</span> Together</h2>
+      <div class="sec-div"></div>
+    </div>
+    <p>Got a project, an idea, or just want to talk about robots and circuits? I'm always open to connecting with fellow builders and dreamers.</p>
+    <div class="clinks">
+      <a href="mailto:varnit@example.com" class="clink">✉ Email Me</a>
+      <a href="#" class="clink">🔗 LinkedIn</a>
+      <a href="#" class="clink">💻 GitHub</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-logo">VARNIT BAISWAR</div>
+  <div class="f-copy">© 2025 — A Future Mechatronics &amp; Robotics Engineer</div>
+</footer>
+
+<!-- MODAL -->
+<div class="mover" id="mover">
+  <div class="modal">
+    <div id="mImgWrap"></div>
+    <div class="m-body">
+      <button class="m-close" onclick="closeM()">✕ CLOSE</button>
+      <div class="m-ttl" id="mTtl"></div>
+      <div class="m-meta" id="mMeta"></div>
+      <div class="m-desc" id="mDesc"></div>
+      <div id="mTags"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══ PAGE TRANSITION ══ */
+const ptBlock = document.getElementById('ptBlock');
+const ptLogo  = document.getElementById('ptLogo');
+
+function triggerEntry() {
+  ptBlock.style.cssText = 'transform:scaleY(1);transform-origin:top;transition:none';
+  ptLogo.style.opacity = '0';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ptBlock.style.transition = 'transform .75s cubic-bezier(.76,0,.24,1)';
+    ptBlock.style.transform = 'scaleY(0)';
+  }));
+}
+
+function nav(e, href) {
+  e.preventDefault();
+  ptBlock.style.cssText = 'transform:scaleY(0);transform-origin:bottom;transition:transform .65s cubic-bezier(.76,0,.24,1)';
+  ptLogo.style.cssText = 'opacity:0;transition:opacity .3s .25s';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ptBlock.style.transform = 'scaleY(1)';
+    ptLogo.style.opacity = '1';
+  }));
+  setTimeout(() => { window.location.href = href; }, 720);
+}
+triggerEntry();
+
+/* ══ PARALLAX CANVAS ══ */
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5;
+
+const LAYERS = [
+  { n:80, spd:.012, sz:[.5,1.5], a:.5,  rgb:[0,240,255] },
+  { n:40, spd:.025, sz:[1,2.5],  a:.35, rgb:[124,58,237] },
+  { n:15, spd:.05,  sz:[2,4],    a:.2,  rgb:[255,107,53] },
+];
+let stars = [];
+
+function initCanvas() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+  stars = [];
+  LAYERS.forEach((l, li) => {
+    for (let i = 0; i < l.n; i++) stars.push({
+      ox: Math.random(), oy: Math.random(),
+      sz: l.sz[0] + Math.random() * (l.sz[1] - l.sz[0]),
+      a:  l.a * (.5 + Math.random() * .5),
+      li,
+      tw: Math.random() * Math.PI * 2,
+      ts: .01 + Math.random() * .025,
+    });
+  });
+}
+
+function drawCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  mx += (tx - mx) * .04;
+  my += (ty - my) * .04;
+  stars.forEach(s => {
+    const l = LAYERS[s.li];
+    const dx = (mx - .5) * l.spd * W;
+    const dy = (my - .5) * l.spd * H;
+    const x = s.ox * W + dx;
+    const y = s.oy * H + dy;
+    s.tw += s.ts;
+    const a = s.a * (.5 + .5 * Math.sin(s.tw));
+    const [r, g, b] = l.rgb;
+    ctx.beginPath();
+    ctx.arc(x, y, s.sz, 0, Math.PI*2);
+    ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+    ctx.fill();
+    if (s.sz > 2) {
+      const g2 = ctx.createRadialGradient(x, y, 0, x, y, s.sz*4);
+      g2.addColorStop(0, `rgba(${r},${g},${b},${a*.4})`);
+      g2.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.beginPath(); ctx.arc(x, y, s.sz*4, 0, Math.PI*2);
+      ctx.fillStyle = g2; ctx.fill();
+    }
+  });
+  requestAnimationFrame(drawCanvas);
+}
+window.addEventListener('resize', initCanvas);
+document.addEventListener('mousemove', e => { tx = e.clientX/W; ty = e.clientY/H; });
+initCanvas(); requestAnimationFrame(drawCanvas);
+
+/* ══ CURSOR ══ */
+const cur = document.getElementById('cur'), ring = document.getElementById('ring');
+let cx = 0, cy = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { cx = e.clientX; cy = e.clientY; });
+(function animCur() {
+  cur.style.left = cx+'px'; cur.style.top = cy+'px';
+  rx += (cx-rx)*.14; ry += (cy-ry)*.14;
+  ring.style.left = rx+'px'; ring.style.top = ry+'px';
+  requestAnimationFrame(animCur);
+})();
+document.querySelectorAll('a,button,.pcard,.si,.qcard').forEach(el => {
+  el.addEventListener('mouseenter', () => { cur.classList.add('h'); ring.classList.add('h'); });
+  el.addEventListener('mouseleave', () => { cur.classList.remove('h'); ring.classList.remove('h'); });
+});
+
+/* ══ FLOATING PARTICLES ══ */
+setInterval(() => {
+  const p = document.createElement('div');
+  p.className = 'fpar';
+  const sz = Math.random()*3+1;
+  const cols = ['rgba(0,240,255,','rgba(124,58,237,','rgba(255,107,53,'];
+  const c = cols[Math.floor(Math.random()*3)];
+  p.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}vw;bottom:-10px;background:${c+(.3+Math.random()*.5)});box-shadow:0 0 ${sz*3}px ${c}.5)};animation-duration:${8+Math.random()*12}s;animation-delay:0s`;
+  document.body.appendChild(p);
+  setTimeout(() => p.remove(), 22000);
+}, 700);
+
+/* ══ SCROLL REVEAL ══ */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i*90); });
+}, { threshold: .1 });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+/* ══ ROTATING HERO QUOTE ══ */
+const quotes = [
+  { t:"The science of today is the technology of tomorrow.", a:"Edward Teller" },
+  { t:"Robotics and artificial intelligence will create a better future.", a:"Rodney Brooks" },
+  { t:"The engineer has been, and is, a maker of history.", a:"James Kip Finch" },
+  { t:"To invent, you need a good imagination and a pile of junk.", a:"Thomas Edison" },
+  { t:"The future belongs to those who learn more skills and combine them in creative ways.", a:"Robert Greene" },
+  { t:"Once a new technology rolls over you, if you're not part of the steamroller, you're part of the road.", a:"Stewart Brand" },
+];
+let qi = 0;
+setInterval(() => {
+  qi = (qi+1)%quotes.length;
+  const hq = document.getElementById('hq'), ha = document.getElementById('ha');
+  hq.classList.add('out'); ha.classList.add('out');
+  setTimeout(() => {
+    hq.textContent = quotes[qi].t; ha.textContent = '— '+quotes[qi].a;
+    hq.classList.remove('out'); ha.classList.remove('out');
+  }, 650);
+}, 5000);
+
+/* ══ PROJECTS ══ */
+function getP() { try { return JSON.parse(localStorage.getItem('vb_projects')||'[]'); } catch { return []; } }
+
+function renderP() {
+  const projects = getP();
+  const grid = document.getElementById('pgrid');
+  // Animate counter
+  const pcEl = document.getElementById('pCount');
+  let c = 0;
+  const tick = setInterval(() => { c = Math.min(c+1, projects.length); pcEl.textContent = c; if(c>=projects.length) clearInterval(tick); }, 80);
+
+  if (!projects.length) {
+    grid.innerHTML = `<div class="empty-p"><div class="empty-ico">🤖</div><div class="empty-t">No projects yet — head to the Admin page to add some!</div><div class="empty-s">Projects you add will appear here automatically.</div><a href="admin.html" onclick="nav(event,'admin.html')" class="btn-p" style="display:inline-block"><span>Go to Admin →</span></a></div>`;
+    return;
+  }
+  grid.innerHTML = projects.map((p,i) => `
+    <div class="pcard" onclick="openM(${i})" style="animation:cardIn .6s ${i*.1}s both">
+      <div class="pcard-imgwrap">
+        ${p.image ? `<img src="${p.image}" class="pcard-img" alt="${p.title}" onerror="this.outerHTML='<div class=pcard-noimg>◈</div>'">` : `<div class="pcard-noimg">◈</div>`}
+        <div class="pbadge">${p.category||'Project'}</div>
+      </div>
+      <div class="pbody">
+        <div class="pcat">${p.category||'Engineering'}${p.date?' · '+p.date:''}</div>
+        <div class="pttl">${p.title}</div>
+        <div class="pdesc">${p.shortDesc||(p.description.substring(0,120)+'...')}</div>
+        <div class="ptags">${(p.tags||[]).map(t=>`<span class="ptag">${t}</span>`).join('')}</div>
+        <span class="plink">View Details</span>
+      </div>
+    </div>`).join('');
+  document.querySelectorAll('.pcard').forEach(el => obs.observe(el));
+}
+const cardInStyle = document.createElement('style');
+cardInStyle.textContent = '@keyframes cardIn{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}';
+document.head.appendChild(cardInStyle);
+
+function openM(i) {
+  const p = getP()[i]; if(!p) return;
+  document.getElementById('mImgWrap').innerHTML = p.image
+    ? `<img src="${p.image}" class="m-img" alt="${p.title}" onerror="this.outerHTML='<div class=m-nimg>◈</div>'">`
+    : `<div class="m-nimg">◈</div>`;
+  document.getElementById('mTtl').textContent = p.title;
+  document.getElementById('mMeta').textContent = `${p.category||''}${p.date?' · '+p.date:''}`;
+  document.getElementById('mDesc').textContent = p.description;
+  document.getElementById('mTags').innerHTML = (p.tags||[]).map(t=>`<span class="ptag" style="display:inline-block;margin:.3rem .3rem 0 0">${t}</span>`).join('');
+  document.getElementById('mover').classList.add('open');
+}
+function closeM() { document.getElementById('mover').classList.remove('open'); }
+document.getElementById('mover').addEventListener('click', function(e) { if(e.target===this) closeM(); });
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeM(); });
+
+renderP();
+</script>
+</body>
+</html>

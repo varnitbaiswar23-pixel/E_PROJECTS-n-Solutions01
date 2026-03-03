@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin — Varnit Baiswar Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#030812;--bg2:#060f20;--accent:#00f0ff;--accent2:#ff6b35;--accent3:#7c3aed;--green:#00ff88;--red:#ff3366;--text:#e8f4f8;--text-dim:#7a9ab0;--card-bg:rgba(0,240,255,.025);--card-border:rgba(0,240,255,.1)}
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;cursor:none}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,240,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.022) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;animation:gd 22s linear infinite}
+    @keyframes gd{to{background-position:40px 40px,40px 40px}}
+
+    /* PAGE TRANSITION */
+    #pt{position:fixed;inset:0;z-index:9000;pointer-events:none;display:flex;align-items:center;justify-content:center}
+    #ptBlock{position:absolute;inset:0;background:linear-gradient(135deg,#030812,#060f20);transform-origin:bottom;will-change:transform}
+    #ptLogo{position:relative;z-index:1;font-family:'Orbitron',monospace;font-size:2.5rem;font-weight:900;color:var(--accent);letter-spacing:8px;text-shadow:0 0 40px var(--accent),0 0 80px rgba(0,240,255,.3);opacity:0}
+
+    /* CURSOR */
+    #cur{width:10px;height:10px;background:var(--accent);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:8999;transform:translate(-50%,-50%);box-shadow:0 0 12px var(--accent);transition:width .2s,height .2s,background .2s}
+    #cur.h{width:20px;height:20px;background:rgba(0,240,255,.35)}
+    #ring{width:38px;height:38px;border:1.5px solid rgba(0,240,255,.4);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:8998;transform:translate(-50%,-50%);transition:width .2s,height .2s,border-color .2s}
+    #ring.h{width:52px;height:52px;border-color:var(--accent2)}
+
+    /* CANVAS */
+    #bgc{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0}
+
+    /* ── LOCK SCREEN ── */
+    #lockScreen{position:fixed;inset:0;z-index:500;display:flex;align-items:center;justify-content:center;background:rgba(3,8,18,.97);backdrop-filter:blur(20px)}
+    .lock-box{text-align:center;padding:3rem 2.5rem;border:1px solid rgba(0,240,255,.15);border-radius:6px;background:rgba(6,15,32,.8);max-width:420px;width:90%;animation:lockIn .6s .1s both}
+    @keyframes lockIn{from{opacity:0;transform:scale(.9) translateY(20px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .lock-icon{font-size:3rem;margin-bottom:1.2rem;animation:lockBounce 2s ease-in-out infinite}
+    @keyframes lockBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    .lock-title{font-family:'Orbitron',monospace;font-size:1.5rem;font-weight:800;color:white;margin-bottom:.4rem}
+    .lock-sub{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--text-dim);letter-spacing:3px;text-transform:uppercase;margin-bottom:2rem}
+    .lock-input-wrap{position:relative;margin-bottom:1rem}
+    .lock-input{width:100%;background:rgba(0,240,255,.03);border:1px solid rgba(0,240,255,.15);border-radius:3px;color:var(--text);font-family:'Space Mono',monospace;font-size:1.1rem;padding:14px 50px 14px 16px;outline:none;text-align:center;letter-spacing:6px;transition:border-color .3s,box-shadow .3s}
+    .lock-input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,240,255,.08)}
+    .lock-toggle{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:1.1rem;transition:color .2s}
+    .lock-toggle:hover{color:var(--accent)}
+    .lock-btn{width:100%;font-family:'Orbitron',monospace;font-size:.8rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px;background:linear-gradient(135deg,var(--accent),var(--accent3));color:#000;border:none;border-radius:3px;cursor:pointer;transition:all .3s;box-shadow:0 0 20px rgba(0,240,255,.2)}
+    .lock-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,240,255,.4)}
+    .lock-err{font-family:'Space Mono',monospace;font-size:.7rem;color:var(--red);letter-spacing:2px;text-align:center;height:1.5rem;margin-top:.6rem;transition:opacity .3s}
+    .lock-hint{font-family:'Space Mono',monospace;font-size:.6rem;color:rgba(122,154,176,.4);margin-top:1.5rem;letter-spacing:1px}
+    .lock-hint span{color:rgba(0,240,255,.4)}
+    .lock-shake{animation:shake .4s ease}
+    @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+    /* ADMIN UI */
+    #adminUI{display:none}
+    header{position:sticky;top:0;z-index:100;background:rgba(3,8,18,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(0,240,255,.08);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between}
+    .h-left{display:flex;align-items:center;gap:1.5rem}
+    .back-btn{font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--text-dim);text-decoration:none;border:1px solid rgba(0,240,255,.15);padding:6px 14px;border-radius:2px;transition:all .3s;background:none;cursor:pointer}
+    .back-btn:hover{border-color:var(--accent);color:var(--accent)}
+    .adm-title{font-family:'Orbitron',monospace;font-size:1rem;font-weight:800;color:var(--accent2);letter-spacing:3px}
+    .adm-badge{font-family:'Space Mono',monospace;font-size:.6rem;background:rgba(255,107,53,.12);color:var(--accent2);border:1px solid rgba(255,107,53,.25);padding:3px 10px;border-radius:2px;letter-spacing:2px}
+    .h-stats{display:flex;gap:1.5rem}
+    .hs{text-align:center}
+    .hs-n{font-family:'Orbitron',monospace;font-size:1.2rem;font-weight:800;color:var(--accent);display:block}
+    .hs-l{font-family:'Space Mono',monospace;font-size:.55rem;color:var(--text-dim);letter-spacing:2px;text-transform:uppercase}
+    .lock-out-btn{font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:2px;text-transform:uppercase;background:rgba(255,51,102,.08);border:1px solid rgba(255,51,102,.2);color:var(--red);padding:6px 14px;border-radius:2px;cursor:pointer;transition:all .3s}
+    .lock-out-btn:hover{background:rgba(255,51,102,.18)}
+
+    /* LAYOUT */
+    .layout{position:relative;z-index:1;display:grid;grid-template-columns:390px 1fr;min-height:calc(100vh - 65px)}
+
+    /* FORM PANEL */
+    .fpanel{background:var(--bg2);border-right:1px solid rgba(0,240,255,.07);padding:2rem;overflow-y:auto;position:sticky;top:65px;height:calc(100vh - 65px)}
+    .panel-ttl{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:var(--text-dim);letter-spacing:4px;text-transform:uppercase;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:1px solid rgba(0,240,255,.07);display:flex;align-items:center;gap:.5rem}
+    .panel-ttl span{color:var(--accent)}
+    .fg{margin-bottom:1.2rem}
+    .fg label{display:block;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:3px;color:var(--accent);text-transform:uppercase;margin-bottom:.5rem}
+    .fg input,.fg textarea,.fg select{width:100%;background:rgba(0,240,255,.025);border:1px solid rgba(0,240,255,.1);border-radius:3px;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:1rem;padding:10px 14px;outline:none;transition:border-color .3s,box-shadow .3s;resize:vertical}
+    .fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,240,255,.07)}
+    .fg select option{background:var(--bg2)}
+    .fg textarea{min-height:100px}
+
+    /* Image upload */
+    .up-area{border:2px dashed rgba(0,240,255,.12);border-radius:4px;padding:2rem 1rem;text-align:center;cursor:pointer;transition:all .3s;position:relative;overflow:hidden}
+    .up-area:hover,.up-area.dov{border-color:var(--accent);background:rgba(0,240,255,.04)}
+    .up-area input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+    .up-ico{font-size:2.5rem;opacity:.45;margin-bottom:.5rem}
+    .up-txt{font-family:'Space Mono',monospace;font-size:.68rem;color:var(--text-dim);line-height:1.7}
+    .up-txt strong{color:var(--accent)}
+    .img-prev{width:100%;height:160px;object-fit:cover;border-radius:3px;display:none;border:1px solid rgba(0,240,255,.2)}
+    .img-prev.show{display:block}
+    .img-rm{font-family:'Space Mono',monospace;font-size:.6rem;color:var(--red);background:none;border:1px solid var(--red);padding:4px 12px;border-radius:2px;cursor:pointer;margin-top:.5rem;letter-spacing:2px;text-transform:uppercase;display:none;transition:all .3s}
+    .img-rm.show{display:inline-block}
+    .img-rm:hover{background:rgba(255,51,102,.1)}
+
+    /* Tags */
+    .tags-row{display:flex;gap:.5rem}
+    .tags-row input{flex:1}
+    .tag-add{font-family:'Space Mono',monospace;font-size:.65rem;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.18);color:var(--accent);padding:10px 14px;border-radius:3px;cursor:pointer;transition:all .3s;white-space:nowrap}
+    .tag-add:hover{background:rgba(0,240,255,.15)}
+    .tags-list{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem}
+    .tchip{font-family:'Space Mono',monospace;font-size:.6rem;padding:3px 10px;background:rgba(124,58,237,.12);border:1px solid rgba(124,58,237,.28);color:rgba(167,139,250,.9);border-radius:2px;display:flex;align-items:center;gap:.4rem;letter-spacing:1px}
+    .tchip button{background:none;border:none;color:inherit;cursor:pointer;font-size:.7rem;opacity:.6;transition:opacity .2s;padding:0}
+    .tchip button:hover{opacity:1;color:var(--red)}
+
+    /* Buttons */
+    .save-btn{width:100%;font-family:'Orbitron',monospace;font-size:.75rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;padding:14px;background:linear-gradient(135deg,var(--accent2),#ff4500);color:white;border:none;border-radius:3px;cursor:pointer;margin-top:.5rem;transition:all .3s;box-shadow:0 0 20px rgba(255,107,53,.2)}
+    .save-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(255,107,53,.45)}
+    .save-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+    .clr-btn{width:100%;font-family:'Space Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;padding:10px;background:transparent;color:var(--text-dim);border:1px solid rgba(255,255,255,.07);border-radius:3px;cursor:pointer;margin-top:.5rem;transition:all .3s}
+    .clr-btn:hover{border-color:rgba(255,255,255,.18);color:var(--text)}
+
+    /* Edit banner */
+    .edit-banner{display:none;background:rgba(0,240,255,.07);border:1px solid rgba(0,240,255,.18);border-radius:3px;padding:10px 14px;margin-bottom:1rem;font-family:'Space Mono',monospace;font-size:.65rem;color:var(--accent);letter-spacing:2px;text-transform:uppercase;align-items:center;justify-content:space-between}
+    .edit-banner.show{display:flex}
+    .cancel-edit{background:none;border:1px solid rgba(0,240,255,.25);color:var(--accent);font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:1px;padding:3px 10px;border-radius:2px;cursor:pointer;transition:all .3s}
+    .cancel-edit:hover{background:rgba(0,240,255,.1)}
+
+    /* PROJECTS PANEL */
+    .ppanel{padding:2rem;overflow-y:auto}
+    .ppanel-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid rgba(0,240,255,.07)}
+    .ppanel-ttl{font-family:'Orbitron',monospace;font-size:.82rem;font-weight:700;color:var(--text-dim);letter-spacing:4px;text-transform:uppercase}
+    .ppanel-ttl span{color:var(--accent)}
+    .del-all-btn{font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;background:rgba(255,51,102,.07);border:1px solid rgba(255,51,102,.18);color:var(--red);padding:6px 14px;border-radius:2px;cursor:pointer;transition:all .3s}
+    .del-all-btn:hover{background:rgba(255,51,102,.15)}
+    .acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1.2rem}
+    .acard{background:var(--card-bg);border:1px solid var(--card-border);border-radius:4px;overflow:hidden;transition:all .3s;animation:acIn .5s both}
+    @keyframes acIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .acard:hover{border-color:rgba(0,240,255,.22)}
+    .acard-img{width:100%;height:140px;object-fit:cover;border-bottom:1px solid var(--card-border);display:block}
+    .acard-nimg{width:100%;height:140px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#060f20,#0d0620);font-size:3rem;color:var(--accent);opacity:.28;border-bottom:1px solid var(--card-border)}
+    .acard-body{padding:1rem}
+    .acard-cat{font-family:'Space Mono',monospace;font-size:.55rem;letter-spacing:3px;color:var(--accent2);text-transform:uppercase;margin-bottom:.3rem}
+    .acard-ttl{font-family:'Orbitron',monospace;font-size:.85rem;color:white;margin-bottom:.4rem;line-height:1.3}
+    .acard-desc{font-size:.85rem;color:var(--text-dim);line-height:1.6;margin-bottom:.8rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .acard-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:1rem}
+    .acard-tag{font-family:'Space Mono',monospace;font-size:.55rem;padding:2px 8px;border:1px solid rgba(124,58,237,.28);color:rgba(167,139,250,.7);border-radius:2px;letter-spacing:1px}
+    .acard-actions{display:flex;gap:.5rem;border-top:1px solid rgba(0,240,255,.05);padding-top:.8rem}
+    .act-btn{flex:1;font-family:'Space Mono',monospace;font-size:.6rem;letter-spacing:2px;text-transform:uppercase;padding:7px;border-radius:2px;cursor:pointer;transition:all .3s;border:1px solid}
+    .act-edit{background:rgba(0,240,255,.04);border-color:rgba(0,240,255,.18);color:var(--accent)}
+    .act-edit:hover{background:rgba(0,240,255,.12)}
+    .act-del{background:rgba(255,51,102,.04);border-color:rgba(255,51,102,.18);color:var(--red)}
+    .act-del:hover{background:rgba(255,51,102,.12)}
+    .empty-admin{grid-column:1/-1;text-align:center;padding:4rem 2rem;border:1px dashed rgba(0,240,255,.08);border-radius:4px;color:var(--text-dim)}
+    .empty-admin .ei{font-size:3rem;opacity:.28;margin-bottom:1rem}
+    .empty-admin p{font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:1px}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:2rem;right:2rem;font-family:'Space Mono',monospace;font-size:.75rem;letter-spacing:1px;padding:12px 20px;border-radius:3px;z-index:300;transform:translateY(80px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1)}
+    .toast.show{transform:translateY(0);opacity:1}
+    .toast.ok{background:rgba(0,255,136,.08);border:1px solid var(--green);color:var(--green)}
+    .toast.err{background:rgba(255,51,102,.08);border:1px solid var(--red);color:var(--red)}
+
+    /* CONFIRM */
+    .conf-ov{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+    .conf-ov.open{opacity:1;pointer-events:all}
+    .conf-box{background:var(--bg2);border:1px solid rgba(255,51,102,.28);border-radius:6px;padding:2rem;max-width:380px;width:90%;text-align:center;animation:cbin .3s both}
+    @keyframes cbin{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+    .conf-ico{font-size:2.5rem;margin-bottom:1rem}
+    .conf-ttl{font-family:'Orbitron',monospace;font-size:1rem;color:var(--red);margin-bottom:.5rem}
+    .conf-txt{font-size:.9rem;color:var(--text-dim);margin-bottom:1.5rem;line-height:1.6}
+    .conf-btns{display:flex;gap:.8rem}
+    .cy{flex:1;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;padding:10px;background:rgba(255,51,102,.08);border:1px solid var(--red);color:var(--red);border-radius:2px;cursor:pointer;transition:all .3s}
+    .cy:hover{background:rgba(255,51,102,.2)}
+    .cn{flex:1;font-family:'Space Mono',monospace;font-size:.7rem;letter-spacing:2px;text-transform:uppercase;padding:10px;background:transparent;border:1px solid rgba(255,255,255,.08);color:var(--text-dim);border-radius:2px;cursor:pointer;transition:all .3s}
+    .cn:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.fpanel{position:static;height:auto}.h-stats{display:none}}
+  </style>
+</head>
+<body>
+
+<!-- PAGE TRANSITION -->
+<div id="pt"><div id="ptBlock"></div><div id="ptLogo">VB</div></div>
+
+<!-- CURSOR -->
+<div id="cur"></div>
+<div id="ring"></div>
+<canvas id="bgc"></canvas>
+
+<!-- ── LOCK SCREEN ── -->
+<div id="lockScreen">
+  <div class="lock-box">
+    <div class="lock-icon">🔐</div>
+    <div class="lock-title">Admin Access</div>
+    <div class="lock-sub">Enter password to continue</div>
+    <div class="lock-input-wrap">
+      <input type="password" class="lock-input" id="pwInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')tryLogin()" autocomplete="off" maxlength="30"/>
+      <button class="lock-toggle" id="eyeBtn" onclick="togglePw()" title="Show/hide">👁</button>
+    </div>
+    <button class="lock-btn" onclick="tryLogin()">Unlock Panel</button>
+    <div class="lock-err" id="lockErr"></div>
+    <div class="lock-hint">Default password: <span>varnit123</span><br>Change it in the code if needed.</div>
+  </div>
+</div>
+
+<!-- ── ADMIN UI ── -->
+<div id="adminUI">
+  <header>
+    <div class="h-left">
+      <button class="back-btn" onclick="goBack()">← Portfolio</button>
+      <div class="adm-title">ADMIN</div>
+      <div class="adm-badge">CONTROL PANEL</div>
+    </div>
+    <div class="h-stats">
+      <div class="hs"><span class="hs-n" id="totalP">0</span><span class="hs-l">Projects</span></div>
+      <div class="hs"><span class="hs-n" id="totalC">0</span><span class="hs-l">Categories</span></div>
+    </div>
+    <button class="lock-out-btn" onclick="logout()">🔒 Lock</button>
+  </header>
+
+  <div class="layout">
+    <!-- FORM -->
+    <div class="fpanel">
+      <div class="panel-ttl"><span>+</span> <span>Add / Edit Project</span></div>
+      <div class="edit-banner" id="editBanner">✎ Editing Project<button class="cancel-edit" onclick="cancelEdit()">✕ Cancel</button></div>
+
+      <div class="fg"><label>Project Title *</label><input type="text" id="fTitle" placeholder="e.g. Line Following Robot"/></div>
+      <div class="fg"><label>Category</label>
+        <select id="fCat">
+          <option>Robotics</option><option>Electronics</option><option>Game Development</option>
+          <option>Programming</option><option>IoT</option><option>Mechanical</option>
+          <option>Problem Solving</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg"><label>Short Description (shown on card)</label><input type="text" id="fShort" placeholder="One-line summary" maxlength="120"/></div>
+      <div class="fg"><label>Full Description *</label><textarea id="fDesc" placeholder="Describe your project — how it works, components, challenges, outcomes..." rows="5"></textarea></div>
+      <div class="fg">
+        <label>Project Image</label>
+        <div class="up-area" id="upArea">
+          <input type="file" id="fImg" accept="image/*" onchange="handleImg(this)"/>
+          <div id="upPH"><div class="up-ico">📷</div><div class="up-txt"><strong>Click or drag</strong> to upload image<br>PNG, JPG, GIF — up to 5 MB</div></div>
+          <img class="img-prev" id="imgPrev" src="" alt="Preview"/>
+        </div>
+        <button class="img-rm" id="imgRm" onclick="rmImg()">✕ Remove Image</button>
+      </div>
+      <div class="fg">
+        <label>Tags / Technologies</label>
+        <div class="tags-row"><input type="text" id="fTagIn" placeholder="e.g. Arduino, Python..." onkeydown="if(event.key==='Enter'||event.key===','){event.preventDefault();addTag()}"/><button class="tag-add" onclick="addTag()">+ Add</button></div>
+        <div class="tags-list" id="tagsList"></div>
+      </div>
+      <div class="fg"><label>Date (Optional)</label><input type="text" id="fDate" placeholder="e.g. March 2025"/></div>
+      <div class="fg"><label>Project Link (Optional)</label><input type="text" id="fLink" placeholder="https://github.com/..."/></div>
+      <button class="save-btn" id="saveBtn" onclick="saveProject()">⚡ Save Project</button>
+      <button class="clr-btn" onclick="clearForm()">Clear Form</button>
+    </div>
+
+    <!-- PROJECTS LIST -->
+    <div class="ppanel">
+      <div class="ppanel-hdr">
+        <div class="ppanel-ttl">// Saved <span>Projects</span></div>
+        <button class="del-all-btn" onclick="confirmDelAll()">⚠ Delete All</button>
+      </div>
+      <div class="acards" id="acards"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="conf-ov" id="confOv">
+  <div class="conf-box">
+    <div class="conf-ico">⚠️</div>
+    <div class="conf-ttl" id="confTtl">Delete?</div>
+    <div class="conf-txt" id="confTxt">This cannot be undone.</div>
+    <div class="conf-btns"><button class="cy" id="confY">Yes, Delete</button><button class="cn" onclick="closeConf()">Cancel</button></div>
+  </div>
+</div>
+
+<script>
+/* ── PAGE TRANSITION ── */
+const ptBlock = document.getElementById('ptBlock');
+const ptLogo  = document.getElementById('ptLogo');
+function triggerEntry() {
+  ptBlock.style.cssText = 'transform:scaleY(1);transform-origin:top;transition:none';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ptBlock.style.transition = 'transform .75s cubic-bezier(.76,0,.24,1)';
+    ptBlock.style.transform = 'scaleY(0)';
+  }));
+}
+function goBack() {
+  ptBlock.style.cssText = 'transform:scaleY(0);transform-origin:bottom;transition:transform .65s cubic-bezier(.76,0,.24,1)';
+  ptLogo.style.cssText = 'opacity:0;transition:opacity .3s .25s';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    ptBlock.style.transform = 'scaleY(1)';
+    ptLogo.style.opacity = '1';
+  }));
+  setTimeout(() => { window.location.href = 'index.html'; }, 720);
+}
+triggerEntry();
+
+/* ── CANVAS BG ── */
+const canvas = document.getElementById('bgc'), ctx = canvas.getContext('2d');
+let W, H, tx=.5, ty=.5, mx=.5, my=.5;
+const LAYERS=[{n:60,spd:.01,sz:[.5,1.5],a:.4,rgb:[0,240,255]},{n:30,spd:.02,sz:[1,2.5],a:.28,rgb:[124,58,237]}];
+let stars=[];
+function initC(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;stars=[];LAYERS.forEach((l,li)=>{for(let i=0;i<l.n;i++)stars.push({ox:Math.random(),oy:Math.random(),sz:l.sz[0]+Math.random()*(l.sz[1]-l.sz[0]),a:l.a*(.5+Math.random()*.5),li,tw:Math.random()*Math.PI*2,ts:.01+Math.random()*.025})})}
+function drawC(){ctx.clearRect(0,0,W,H);mx+=(tx-mx)*.04;my+=(ty-my)*.04;stars.forEach(s=>{const l=LAYERS[s.li];const x=s.ox*W+(mx-.5)*l.spd*W;const y=s.oy*H+(my-.5)*l.spd*H;s.tw+=s.ts;const a=s.a*(.5+.5*Math.sin(s.tw));const[r,g,b]=l.rgb;ctx.beginPath();ctx.arc(x,y,s.sz,0,Math.PI*2);ctx.fillStyle=`rgba(${r},${g},${b},${a})`;ctx.fill()});requestAnimationFrame(drawC)}
+window.addEventListener('resize',initC);
+document.addEventListener('mousemove',e=>{tx=e.clientX/window.innerWidth;ty=e.clientY/window.innerHeight});
+initC();requestAnimationFrame(drawC);
+
+/* ── CURSOR ── */
+const cur=document.getElementById('cur'),ring=document.getElementById('ring');
+let cx=0,cy=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{cx=e.clientX;cy=e.clientY});
+(function animCur(){cur.style.left=cx+'px';cur.style.top=cy+'px';rx+=(cx-rx)*.14;ry+=(cy-ry)*.14;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animCur)})();
+function addHover(){document.querySelectorAll('a,button,input,textarea,select,.acard').forEach(el=>{el.addEventListener('mouseenter',()=>{cur.classList.add('h');ring.classList.add('h')});el.addEventListener('mouseleave',()=>{cur.classList.remove('h');ring.classList.remove('h')})})}
+
+/* ── PASSWORD ── */
+const PASS = 'varnit123'; // ← Change this to your own password!
+function tryLogin(){
+  const val=document.getElementById('pwInput').value;
+  if(val===PASS){
+    sessionStorage.setItem('vb_auth','1');
+    document.getElementById('lockScreen').style.animation='fadeOut .4s .1s both forwards';
+    setTimeout(()=>{document.getElementById('lockScreen').style.display='none';document.getElementById('adminUI').style.display='block';addHover();renderCards();updateStats()},500);
+  } else {
+    const box=document.querySelector('.lock-box');
+    box.classList.remove('lock-shake');
+    void box.offsetWidth;
+    box.classList.add('lock-shake');
+    const err=document.getElementById('lockErr');
+    err.textContent='Incorrect password. Try again.';
+    document.getElementById('pwInput').value='';
+    setTimeout(()=>err.textContent='',2500);
+  }
+}
+function togglePw(){const i=document.getElementById('pwInput');i.type=i.type==='password'?'text':'password'}
+function logout(){sessionStorage.removeItem('vb_auth');document.getElementById('adminUI').style.display='none';document.getElementById('lockScreen').style.cssText='display:flex;animation:lockIn .5s both';document.getElementById('pwInput').value=''}
+
+const style=document.createElement('style');
+style.textContent='@keyframes fadeOut{from{opacity:1}to{opacity:0}}';
+document.head.appendChild(style);
+
+// Auto-unlock if already authenticated this session
+if(sessionStorage.getItem('vb_auth')==='1'){
+  document.getElementById('lockScreen').style.display='none';
+  document.getElementById('adminUI').style.display='block';
+  setTimeout(()=>{addHover();renderCards();updateStats()},100);
+}
+
+/* ── TOAST ── */
+function toast(msg,type='ok'){const t=document.getElementById('toast');t.textContent=msg;t.className='toast '+type+' show';setTimeout(()=>t.classList.remove('show'),3000)}
+
+/* ── CONFIRM ── */
+let pendingAction=null;
+function showConf(ttl,txt,action){document.getElementById('confTtl').textContent=ttl;document.getElementById('confTxt').textContent=txt;pendingAction=action;document.getElementById('confOv').classList.add('open')}
+function closeConf(){document.getElementById('confOv').classList.remove('open');pendingAction=null}
+document.getElementById('confY').addEventListener('click',()=>{if(pendingAction)pendingAction();closeConf()});
+document.getElementById('confOv').addEventListener('click',function(e){if(e.target===this)closeConf()});
+
+/* ── DATA ── */
+function getP(){try{return JSON.parse(localStorage.getItem('vb_projects')||'[]')}catch{return[]}}
+function saveP(p){localStorage.setItem('vb_projects',JSON.stringify(p))}
+
+/* ── IMAGE ── */
+let imgData=null;
+function handleImg(input){
+  const file=input.files[0];if(!file)return;
+  if(file.size>5*1024*1024){toast('Image too large! Max 5MB.','err');return}
+  const r=new FileReader();
+  r.onload=e=>{imgData=e.target.result;const p=document.getElementById('imgPrev');p.src=imgData;p.classList.add('show');document.getElementById('upPH').style.display='none';document.getElementById('imgRm').classList.add('show')};
+  r.readAsDataURL(file);
+}
+function rmImg(){imgData=null;const p=document.getElementById('imgPrev');p.classList.remove('show');p.src='';document.getElementById('upPH').style.display='block';document.getElementById('imgRm').classList.remove('show');document.getElementById('fImg').value=''}
+
+/* ── TAGS ── */
+let tags=[];
+function addTag(){const i=document.getElementById('fTagIn');const v=i.value.trim();if(!v||tags.includes(v)){i.value='';return}tags.push(v);renderTags();i.value=''}
+function rmTag(t){tags=tags.filter(x=>x!==t);renderTags()}
+function renderTags(){document.getElementById('tagsList').innerHTML=tags.map(t=>`<div class="tchip">${t}<button onclick="rmTag('${t}')" title="Remove">✕</button></div>`).join('')}
+
+/* ── FORM ── */
+let editIdx=-1;
+function saveProject(){
+  const title=document.getElementById('fTitle').value.trim();
+  const desc=document.getElementById('fDesc').value.trim();
+  if(!title){toast('Title is required!','err');document.getElementById('fTitle').focus();return}
+  if(!desc){toast('Description is required!','err');document.getElementById('fDesc').focus();return}
+  const p={title,category:document.getElementById('fCat').value,shortDesc:document.getElementById('fShort').value.trim(),description:desc,image:imgData,tags:[...tags],date:document.getElementById('fDate').value.trim(),link:document.getElementById('fLink').value.trim(),createdAt:editIdx>=0?getP()[editIdx]?.createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  const ps=getP();
+  if(editIdx>=0){ps[editIdx]=p;toast('✓ Project updated!')}
+  else{ps.unshift(p);toast('✓ Project saved!')}
+  saveP(ps);clearForm();renderCards();updateStats();
+}
+function clearForm(){
+  ['fTitle','fShort','fDesc','fDate','fLink'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fCat').value='Robotics';
+  tags=[];renderTags();rmImg();editIdx=-1;
+  document.getElementById('editBanner').classList.remove('show');
+  document.getElementById('saveBtn').textContent='⚡ Save Project';
+}
+function editProject(i){
+  const p=getP()[i];editIdx=i;
+  document.getElementById('fTitle').value=p.title||'';
+  document.getElementById('fShort').value=p.shortDesc||'';
+  document.getElementById('fDesc').value=p.description||'';
+  document.getElementById('fDate').value=p.date||'';
+  document.getElementById('fLink').value=p.link||'';
+  document.getElementById('fCat').value=p.category||'Robotics';
+  tags=[...(p.tags||[])];renderTags();
+  if(p.image){imgData=p.image;const prev=document.getElementById('imgPrev');prev.src=p.image;prev.classList.add('show');document.getElementById('upPH').style.display='none';document.getElementById('imgRm').classList.add('show')}
+  else rmImg();
+  document.getElementById('editBanner').classList.add('show');
+  document.getElementById('saveBtn').textContent='✎ Update Project';
+  document.querySelector('.fpanel').scrollTop=0;
+}
+function cancelEdit(){clearForm()}
+function deleteProject(i){
+  const name=getP()[i]?.title||'this project';
+  showConf('Delete Project?',`Delete "${name}"? This cannot be undone.`,()=>{const ps=getP();ps.splice(i,1);saveP(ps);renderCards();updateStats();toast('Project deleted.');if(editIdx===i)clearForm()});
+}
+function confirmDelAll(){
+  const n=getP().length;
+  if(!n){toast('No projects to delete.','err');return}
+  showConf('Delete All?',`Remove all ${n} project(s)? Cannot be undone!`,()=>{saveP([]);renderCards();updateStats();clearForm();toast('All projects deleted.')});
+}
+
+/* ── RENDER ── */
+function renderCards(){
+  const ps=getP();const c=document.getElementById('acards');
+  if(!ps.length){c.innerHTML=`<div class="empty-admin"><div class="ei">📭</div><p>No projects yet. Add your first one using the form!</p></div>`;return}
+  c.innerHTML=ps.map((p,i)=>`
+    <div class="acard" style="animation-delay:${i*.07}s">
+      ${p.image?`<img class="acard-img" src="${p.image}" alt="${p.title}" onerror="this.outerHTML='<div class=acard-nimg>◈</div>'">`:`<div class="acard-nimg">◈</div>`}
+      <div class="acard-body">
+        <div class="acard-cat">${p.category||''}${p.date?' · '+p.date:''}</div>
+        <div class="acard-ttl">${p.title}</div>
+        <div class="acard-desc">${p.shortDesc||p.description}</div>
+        <div class="acard-tags">${(p.tags||[]).slice(0,4).map(t=>`<span class="acard-tag">${t}</span>`).join('')}${(p.tags||[]).length>4?`<span class="acard-tag">+${p.tags.length-4}</span>`:''}</div>
+        <div class="acard-actions">
+          <button class="act-btn act-edit" onclick="editProject(${i})">✎ Edit</button>
+          <button class="act-btn act-del" onclick="deleteProject(${i})">✕ Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function updateStats(){
+  const ps=getP();
+  document.getElementById('totalP').textContent=ps.length;
+  document.getElementById('totalC').textContent=new Set(ps.map(p=>p.category).filter(Boolean)).size;
+}
+
+/* ── DRAG & DROP ── */
+const upArea=document.getElementById('upArea');
+upArea.addEventListener('dragover',e=>{e.preventDefault();upArea.classList.add('dov')});
+upArea.addEventListener('dragleave',()=>upArea.classList.remove('dov'));
+upArea.addEventListener('drop',e=>{
+  e.preventDefault();upArea.classList.remove('dov');
+  const f=e.dataTransfer.files[0];
+  if(f&&f.type.startsWith('image/')){const dt=new DataTransfer();dt.items.add(f);document.getElementById('fImg').files=dt.files;handleImg(document.getElementById('fImg'))}
+});
+</script>
+</body>
+</html>
